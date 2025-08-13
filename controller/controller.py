@@ -1,0 +1,130 @@
+from .components_primitive import Switch, Dial, ComponentPrimitive
+from .components_complex import ActionGroup, Joystick, ComponentComplex
+from serial import Serial, SerialException
+
+from .event import Event
+
+
+class Controller:
+    def __init__(self, serial_port: Serial = None, comport: str = 'COM3', timeout: float = .1):
+        if serial_port is None:
+            try:
+                serial_port = Serial(port=comport, timeout=timeout)
+            except SerialException:
+                raise SerialException(f"Could not open serial port {comport}")
+        self.serial_port = serial_port
+
+        # Init parts
+        self.components = {
+            "state": Switch("state"),
+            "jst_L": Joystick("jst_L"),
+            "jst_R": Joystick("jst_R"),
+            "action_groups": ActionGroup("action_groups", 10),
+            "big_red_l": Switch("big_red_l"),
+            "big_red_r": Switch("big_red_r"),
+            "big_butt_l": Switch("big_but_l"),
+            "big_butt_r": Switch("big_but_r"),
+            "camera_mode": Dial("camera_mode", 5)
+        }
+
+    # Composite function responsible for handling input data:
+    def handle_data(self) -> list[Event]:
+        # Check if there is any input data, if there is - clean it up and push to the nest step
+        # Expected input format (all in one line, connected by spaces):
+        # @state: 0;
+        # jst_L: x, y, z, b;
+        # jst_R: x, y, z, b;
+        # action_groups: s1, s2, s3, s4, s5, s6, s7, s8, s9, s10;
+        # big_red_l: s;
+        # big_red_r: s;
+        # big_butt_l: s;
+        # big_butt_r: s;
+        # camera_mode: s&
+
+        line = self.read_data()
+        # If the data is not corrupted, format it to array of 'int' and push further
+        raw_values = self.format_data(line)
+        # Take the array of values and push it to appropriate components
+        return self.push_data(raw_values)
+
+    # Reads input data from Serial Port, returns non-formatted last correct line from '@' to '&'
+    def read_data(self) -> str | None:
+        data = self.serial_port.read_all()
+        if data is None:
+            return None
+        data = data.decode()
+        lines = data.split('\n')
+        while lines:
+            line = lines.pop()
+            if '@' in line and '&' in line:
+                line = line[line.find('@') + 1: line.find('&')]
+                break
+        else:
+            return None
+        return line
+
+    # Formats line of input data into dictionary {name_of_component: values_for_the_component}
+    def format_data(self, line: str) -> dict[str, int | tuple[int, ...]]:
+        if not line:
+            return {}
+
+        raw_values = line.split("; ")
+        if not len(raw_values) == self.number_of_components:  # Check if number of values matches expectations
+            return {}
+
+        components = {}
+        for component_data in raw_values:
+            name, values = component_data.split(": ")
+            if ", " in values:
+                values = tuple([int(val) for val in values.split(", ")])
+            else:
+                values = int(values)
+            components[name] = values
+        return components
+
+    # Spreads formatted input data into all the components
+    def push_data(self, components: dict[str, int | tuple[int, ...]]) -> list[Event]:
+        if not components:
+            return []
+
+        events = []
+        for name, values in components.items():
+            component = self.components[name]
+            new_events = None
+            if isinstance(component, ComponentPrimitive):
+                new_events = component.update_value(values)
+            elif isinstance(component, ComponentComplex):
+                new_events = component.update_values(values)
+
+            if new_events is None: continue
+            if isinstance(new_events, Event):
+                events.append(new_events)
+                continue
+            if isinstance(new_events, tuple):
+                events += list(new_events)
+                continue
+        if len(events) == 0: return []
+        return events
+
+    def tick(self) -> list[Event]:
+        return self.handle_data()
+
+    @property
+    def number_of_components(self) -> int:
+        return len(self.components.values())
+
+    @property
+    def state(self) -> int:
+        return self.components['state'].get_value()
+
+    @property
+    def joy_L(self) -> Joystick:
+        return self.components['joy_L']
+
+    @property
+    def joy_R(self) -> Joystick:
+        return self.components['joy_R']
+
+    @property
+    def AG(self) -> ActionGroup:
+        return self.components['action_groups']
