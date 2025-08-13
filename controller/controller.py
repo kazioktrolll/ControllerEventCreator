@@ -1,6 +1,7 @@
 from .components_primitive import Switch, Dial, ComponentPrimitive
 from .components_complex import ActionGroup, Joystick, ComponentComplex
 from serial import Serial, SerialException
+import re
 
 from .event import Event
 
@@ -13,6 +14,11 @@ class Controller:
             except SerialException:
                 raise SerialException(f"Could not open serial port {comport}")
         self.serial_port = serial_port
+        self.buffer: str = ''
+
+        start_char = re.escape('@')
+        end_char = re.escape('&')
+        self.line_escape_pattern = re.compile(f"{start_char}(?P<line>.*?){end_char}")
 
         # Init parts
         self.components = {
@@ -45,23 +51,25 @@ class Controller:
         # If the data is not corrupted, format it to array of 'int' and push further
         raw_values = self.format_data(line)
         # Take the array of values and push it to appropriate components
-        return self.push_data(raw_values)
+        events = self.push_data(raw_values)
+        return events
 
     # Reads input data from Serial Port, returns non-formatted last correct line from '@' to '&'
     def read_data(self) -> str | None:
-        data = self.serial_port.read_all()
-        if data is None:
-            return None
-        data = data.decode()
-        lines = data.split('\n')
-        while lines:
-            line = lines.pop()
-            if '@' in line and '&' in line:
-                line = line[line.find('@') + 1: line.find('&')]
-                break
-        else:
-            return None
-        return line
+        # 1. Read all data from the serial port and add it to the buffer
+        new_data: bytes = self.serial_port.read_all()
+        decoded: str = new_data.decode()
+        self.buffer += decoded
+
+        # 2. Search for the first match
+        match = self.line_escape_pattern.search(self.buffer)
+        if match:
+            sequence: str = match.group('line')
+            # Remove processed part from buffer
+            self.buffer = self.buffer[match.end():]
+
+            return sequence
+        return None
 
     # Formats line of input data into dictionary {name_of_component: values_for_the_component}
     def format_data(self, line: str) -> dict[str, int | tuple[int, ...]]:
