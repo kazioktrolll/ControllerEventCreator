@@ -5,12 +5,12 @@
 
 from .event import Event
 from abc import ABC, abstractmethod
-from .components_primitive import Axis, Switch, ComponentPrimitive
+from .components_primitive import Component, Axis, Switch, ComponentPrimitive
 
 
-class ComponentComplex(ABC):
+class ComponentComplex(Component, ABC):
     def __init__(self, name: str) -> None:
-        self.name = name
+        super().__init__(name)
         self._components = self.define_components()
         self._size = len(self._components)
 
@@ -18,14 +18,16 @@ class ComponentComplex(ABC):
     def define_components(self) -> tuple[ComponentPrimitive, ...]:
         ...
 
-    def update_values(self, values: tuple[int, ...]) -> tuple[Event, ...] | None:
+    def update_values(self, values: tuple[int, ...]) -> tuple[Event, ...]:
+        if self.disabled:
+            return ()
         assert len(values) == self._size
         events = []
         for component, value in zip(self._components, values):
             event = component.update_value(value)
             if event is not None:
                 events.append(self._changed_value_event(event))
-        return tuple(events) if events else None
+        return tuple(events) if events else ()
 
     def get_values(self) -> tuple[int, ...]:
         vals = [comp.get_value() for comp in self._components]

@@ -8,16 +8,24 @@ from .event import Event
 from abc import ABC, abstractmethod
 
 
-class ComponentPrimitive(ABC):
+class Component(ABC):
+    def __init__(self, name: str) -> None:
+        self.name = name
+        self.disabled = False
+
+
+class ComponentPrimitive(Component, ABC):
     @abstractmethod
     def __init__(self, name: str, initial_value: int) -> None:
-        self.name = name
+        super().__init__(name)
         self._value = initial_value
 
     def get_value(self) -> int:
         return self._value
 
     def update_value(self, new_value: int) -> Event | None:
+        if self.disabled:
+            return None
         assert new_value in self._new_value_allowed_set()
         if new_value == self._value:
             return None
@@ -44,6 +52,7 @@ class Switch(ComponentPrimitive):
 
 # Multi-state Switch
 class Dial(Switch):
+    """Deprecated. Use Slider instead."""
     def __init__(self, name, number_of_positions: int):
         super().__init__(name)
         self.number_of_positions = number_of_positions
@@ -75,4 +84,4 @@ class Axis(Slider):
 
 
 
-__all__ = ["ComponentPrimitive", "Switch", "Dial", "Slider", "Axis"]
+__all__ = ["Component", "ComponentPrimitive", "Switch", "Dial", "Slider", "Axis"]
