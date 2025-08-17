@@ -14,11 +14,12 @@ class Event:
              - new_value
     """
 
-    def __init__(self, event_type: str, **kwargs):
-        kwargs["type"] = event_type
-        self.kwargs = kwargs
+    def __init__(self, event_type: str, class_name: str, object_name: str, old_value: str, new_value: str, sub_object_name=None):
+        self.type = event_type
+        self.class_name = class_name
+        self.object_name = object_name
+        self.sub_object_name = sub_object_name
+        self.old_value = old_value
+        self.new_value = new_value
 
-    def __getattr__(self, item):
-        if item in self.kwargs:
-            return str(self.kwargs[item])
-        raise AttributeError(f"{self.__class__.__name__} object has no attribute {item}")
+
