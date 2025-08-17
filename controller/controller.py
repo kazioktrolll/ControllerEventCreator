@@ -1,4 +1,4 @@
-from .components_primitive import Switch, Dial, ComponentPrimitive
+from .components_primitive import Switch, Axis, ComponentPrimitive
 from .components_complex import ActionGroup, Joystick, ComponentComplex
 from serial import Serial, SerialException
 import re
@@ -26,11 +26,11 @@ class Controller:
             "jst_L": Joystick("jst_L"),
             "jst_R": Joystick("jst_R"),
             "action_groups": ActionGroup("action_groups", 10),
-            "big_red_l": Switch("big_red_l"),
-            "big_red_r": Switch("big_red_r"),
-            "big_butt_l": Switch("big_but_l"),
-            "big_butt_r": Switch("big_but_r"),
-            "camera_mode": Dial("camera_mode", 5)
+            "switch_red_L": Switch("switch_red_L"),
+            "switch_red_R": Switch("switch_red_R"),
+            "butt_blue_L": Switch("butt_blue_L"),
+            "butt_blue_R": Switch("butt_blue_R"),
+            "knob_L": Axis("knob_L")
         }
 
     # Composite function responsible for handling input data:
@@ -41,11 +41,11 @@ class Controller:
         # jst_L: x, y, z, b;
         # jst_R: x, y, z, b;
         # action_groups: s1, s2, s3, s4, s5, s6, s7, s8, s9, s10;
-        # big_red_l: s;
-        # big_red_r: s;
-        # big_butt_l: s;
-        # big_butt_r: s;
-        # camera_mode: s&
+        # switch_red_L: s;
+        # switch_red_R: s;
+        # butt_blue_L: s;
+        # butt_blue_R: s;
+        # knob_L: s&
 
         line = self.read_data()
         # If the data is not corrupted, format it to array of 'int' and push further
@@ -136,3 +136,23 @@ class Controller:
     @property
     def AG(self) -> ActionGroup:
         return self.components['action_groups']
+
+    @property
+    def switch_red_L(self) -> Switch:
+        return self.components['switch_red_L']
+
+    @property
+    def switch_red_R(self) -> Switch:
+        return self.components['switch_red_R']
+
+    @property
+    def butt_blue_L(self) -> Switch:
+        return self.components["butt_blue_L"]
+
+    @property
+    def butt_blue_R(self) -> Switch:
+        return self.components["butt_blue_R"]
+
+    @property
+    def knob_L(self) -> Axis:
+        return self.components["knob_L"]
