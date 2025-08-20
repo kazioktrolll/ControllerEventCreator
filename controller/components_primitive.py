@@ -7,14 +7,10 @@
 from abc import ABC, abstractmethod
 try:
     from event import Event
+    from component import Component
 except ImportError:
     from .event import Event
-
-
-class Component(ABC):
-    def __init__(self, name: str) -> None:
-        self.name = name
-        self.disabled = False
+    from .component import Component
 
 
 class ComponentPrimitive(Component, ABC):
@@ -41,7 +37,7 @@ class ComponentPrimitive(Component, ABC):
         ...
 
     def _changed_value_event(self, old_value, new_value) -> Event:
-        return Event(event_type="primitive_value_change", class_name = self.__class__.__name__, object_name=self.name, old_value=old_value, new_value=new_value)
+        return Event(event_type="value_change", class_name = self.__class__.__name__, subject=self, old_value=old_value, new_value=new_value)
 
 
 # Simple ON-OFF switch

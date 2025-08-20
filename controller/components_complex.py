@@ -14,8 +14,8 @@ except ImportError:
 class ComponentComplex(Component, ABC):
     def __init__(self, name: str) -> None:
         super().__init__(name)
-        self._components = self.define_components()
-        self._size = len(self._components)
+        self.components = self.define_components()
+        self._size = len(self.components)
 
     @abstractmethod
     def define_components(self) -> tuple[ComponentPrimitive, ...]:
@@ -26,21 +26,20 @@ class ComponentComplex(Component, ABC):
             return ()
         assert len(values) == self._size
         events = []
-        for component, value in zip(self._components, values):
+        for component, value in zip(self.components, values):
             event = component.update_value(value)
             if event is not None:
                 events.append(self._changed_value_event(event))
         return tuple(events) if events else ()
 
     def get_values(self) -> tuple[int, ...]:
-        vals = [comp.get_value() for comp in self._components]
+        vals = [comp.get_value() for comp in self.components]
         return tuple(vals)
 
     def _changed_value_event(self, sub_event: Event) -> Event:
-        return Event(event_type="complex_value_change",
+        return Event(event_type="value_change",
                      class_name = self.__class__.__name__,
-                     object_name=self.name,
-                     sub_object_name=sub_event.object_name,
+                     subject=self,
                      old_value=sub_event.old_value,
                      new_value=sub_event.new_value)
 
@@ -54,7 +53,7 @@ class ActionGroup(ComponentComplex):
         return tuple([Switch(str(i)) for i in range(self.size)])
 
     def __getitem__(self, item: int) -> Switch:
-        return self._components[item]
+        return self.components[item]
 
 
 class Joystick(ComponentComplex):
@@ -68,19 +67,19 @@ class Joystick(ComponentComplex):
 
     @property
     def x_axis(self):
-        return self._components[0]
+        return self.components[0]
 
     @property
     def y_axis(self):
-        return self._components[1]
+        return self.components[1]
 
     @property
     def z_axis(self):
-        return self._components[2]
+        return self.components[2]
 
     @property
     def button(self):
-        return self._components[3]
+        return self.components[3]
 
 
 __all__ = ["ComponentComplex", "ActionGroup", "Joystick"]

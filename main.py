@@ -7,7 +7,7 @@ if __name__ == '__main__':
         events = controller.tick()
         if events:
             for event in events:
-                if event.object_name == 'jst_R':
+                if event.subject in controller.jst_R.components:
                     continue
-                print(f'{event.object_name}: {event.new_value}', end='\t')
+                print(f'{event.subject}: {event.new_value}', end='\t')
             print('\n')
