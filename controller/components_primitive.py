@@ -4,8 +4,11 @@
 # 'Primitive' does NOT mean they have to work in a simple way!
 
 
-from .event import Event
 from abc import ABC, abstractmethod
+try:
+    from event import Event
+except ImportError:
+    from .event import Event
 
 
 class Component(ABC):

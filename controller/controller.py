@@ -1,9 +1,13 @@
-from .components_primitive import Switch, Axis, ComponentPrimitive
-from .components_complex import ActionGroup, Joystick, ComponentComplex
 from serial import Serial, SerialException
 import re
-
-from .event import Event
+try:
+    from event import Event
+    from components_primitive import Switch, Axis, ComponentPrimitive
+    from components_complex import ActionGroup, Joystick, ComponentComplex
+except ImportError:
+    from .event import Event
+    from .components_primitive import Switch, Axis, ComponentPrimitive
+    from .components_complex import ActionGroup, Joystick, ComponentComplex
 
 
 class Controller:

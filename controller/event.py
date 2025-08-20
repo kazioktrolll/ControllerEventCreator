@@ -14,7 +14,7 @@ class Event:
              - new_value
     """
 
-    def __init__(self, event_type: str, class_name: str, object_name: str, old_value: str, new_value: str, sub_object_name=None):
+    def __init__(self, event_type: str, class_name: str, object_name: str, old_value: int, new_value: int, sub_object_name: str = None):
         self.type = event_type
         self.class_name = class_name
         self.object_name = object_name

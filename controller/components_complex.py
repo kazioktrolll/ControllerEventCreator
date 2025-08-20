@@ -2,10 +2,13 @@
 # Complex components are a collection of 'primitive component' objects.
 # They have multiple int-type values, and when updating those values they return a list of Events based on their components' Events
 
-
-from .event import Event
 from abc import ABC, abstractmethod
-from .components_primitive import Component, Axis, Switch, ComponentPrimitive
+try:
+    from event import Event
+    from components_primitive import Component, Axis, Switch, ComponentPrimitive
+except ImportError:
+    from .components_primitive import Component, Axis, Switch, ComponentPrimitive
+    from .event import Event
 
 
 class ComponentComplex(Component, ABC):
