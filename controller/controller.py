@@ -130,12 +130,12 @@ class Controller:
         return self.components['state'].get_value()
 
     @property
-    def joy_L(self) -> Joystick:
-        return self.components['joy_L']
+    def jst_L(self) -> Joystick:
+        return self.components['jst_L']
 
     @property
-    def joy_R(self) -> Joystick:
-        return self.components['joy_R']
+    def jst_R(self) -> Joystick:
+        return self.components['jst_R']
 
     @property
     def AG(self) -> ActionGroup:
